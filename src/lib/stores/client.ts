@@ -87,7 +87,7 @@ export function listProducts(
 
 /** There is no single-item endpoint, so filter by id and include inactive items. */
 export async function getProduct(id: number): Promise<Product | null> {
-  if (!Number.isInteger(id)) return null;
+  if (!Number.isInteger(id) || id <= 0) return null; // the API returns 400 for anything else
   const items = await request(`/api/products?id=${id}&is_active=both`, productListSchema);
   return items.find((p) => p.id === id) ?? null;
 }
@@ -104,6 +104,8 @@ export async function createProduct(input: ProductInput): Promise<Product> {
 
 export async function updateProduct(id: number, patch: ProductPatch): Promise<Product> {
   const body = productPatchSchema.parse(patch);
+  // The API returns 400 for a patch with nothing to update, so don't send one.
+  if (Object.values(body).every((v) => v === undefined)) throw new Error("Nothing to update");
   const [updated] = await request("/api/products", productListSchema, {
     method: "PATCH",
     body: JSON.stringify({ id, ...body }),

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { productInputSchema, productListSchema } from "./schemas";
+import { productInputSchema, productListSchema, productPatchSchema } from "./schemas";
 
 const apiProduct = {
   id: 1,
@@ -19,10 +19,10 @@ describe("productListSchema", () => {
   it("normalises a single object to an array", () => {
     expect(productListSchema.parse(apiProduct)).toHaveLength(1);
   });
-  it("coerces numeric strings and null image_urls", () => {
-    const [p] = productListSchema.parse([{ ...apiProduct, price: "3.95", quantity: "10", image_urls: null }]);
-    expect(p?.price).toBe(3.95);
-    expect(p?.quantity).toBe(10);
+  it("keeps null name and price instead of coercing them", () => {
+    const [p] = productListSchema.parse([{ ...apiProduct, name: null, price: null, image_urls: null }]);
+    expect(p?.name).toBeNull();
+    expect(p?.price).toBeNull();
     expect(p?.image_urls).toEqual([]);
   });
   it("rejects a malformed product", () => {
@@ -47,5 +47,14 @@ describe("productInputSchema", () => {
   });
   it("rejects invalid image URLs", () => {
     expect(productInputSchema.safeParse({ name: "X", price: 1, image_urls: ["nope"] }).success).toBe(false);
+  });
+});
+
+describe("productPatchSchema", () => {
+  it("does not fill in defaults for fields that were not provided", () => {
+    expect(productPatchSchema.parse({ name: "X" })).toEqual({ name: "X" });
+  });
+  it("accepts reactivation on its own", () => {
+    expect(productPatchSchema.parse({ is_active: true })).toEqual({ is_active: true });
   });
 });
