@@ -50,7 +50,9 @@ export function ProductFilters() {
         Show
         <select
           value={params.get("status") ?? "true"}
-          onChange={(e) => update({ status: e.target.value === "true" ? undefined : e.target.value })}
+          onChange={(e) =>
+            update({ status: e.target.value === "true" ? undefined : e.target.value })
+          }
           className={field}
         >
           {Object.entries(STATUS_OPTIONS).map(([value, label]) => (
@@ -65,7 +67,9 @@ export function ProductFilters() {
         Sort
         <select
           value={params.get("sort") ?? "updated"}
-          onChange={(e) => update({ sort: e.target.value === "updated" ? undefined : e.target.value })}
+          onChange={(e) =>
+            update({ sort: e.target.value === "updated" ? undefined : e.target.value })
+          }
           className={field}
         >
           {Object.entries(SORT_OPTIONS).map(([value, label]) => (

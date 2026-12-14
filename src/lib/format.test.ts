@@ -11,5 +11,5 @@ describe("format", () => {
   });
   it("handles null price", () => {
     expect(formatPrice(null)).toBe("Price not set");
-  })
+  });
 });

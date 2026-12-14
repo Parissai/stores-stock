@@ -2,7 +2,13 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 
 vi.mock("server-only", () => ({}));
 
-import { listProducts, getProduct, createProduct, softDeleteProduct, updateProduct } from "./client";
+import {
+  listProducts,
+  getProduct,
+  createProduct,
+  softDeleteProduct,
+  updateProduct,
+} from "./client";
 import { ApiError } from "./errors";
 
 const product = {
@@ -77,18 +83,18 @@ describe("client", () => {
     fetchMock.mockResolvedValue(json([product], 201));
     expect((await createProduct({ name: "Screws", price: 1 })).id).toBe(1);
   });
-  
+
   it("updateProduct sends only the fields it was given", async () => {
     fetchMock.mockResolvedValue(json([product]));
     await updateProduct(1, { quantity: 4 });
     expect(JSON.parse(fetchMock.mock.calls[0]![1].body)).toEqual({ id: 1, quantity: 4 });
   });
-  
+
   it("updateProduct refuses an empty patch without calling the API", async () => {
     await expect(updateProduct(1, {})).rejects.toThrow("Nothing to update");
     expect(fetchMock).not.toHaveBeenCalled();
   });
-  
+
   it("getProduct rejects ids the API would 400 on", async () => {
     expect(await getProduct(0)).toBeNull();
     expect(await getProduct(-1)).toBeNull();

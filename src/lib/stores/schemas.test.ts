@@ -20,7 +20,9 @@ describe("productListSchema", () => {
     expect(productListSchema.parse(apiProduct)).toHaveLength(1);
   });
   it("keeps null name and price instead of coercing them", () => {
-    const [p] = productListSchema.parse([{ ...apiProduct, name: null, price: null, image_urls: null }]);
+    const [p] = productListSchema.parse([
+      { ...apiProduct, name: null, price: null, image_urls: null },
+    ]);
     expect(p?.name).toBeNull();
     expect(p?.price).toBeNull();
     expect(p?.image_urls).toEqual([]);
@@ -43,10 +45,14 @@ describe("productInputSchema", () => {
   });
   it("rejects negative or fractional values", () => {
     expect(productInputSchema.safeParse({ name: "X", price: -1 }).success).toBe(false);
-    expect(productInputSchema.safeParse({ name: "X", price: 1, quantity: 1.5 }).success).toBe(false);
+    expect(productInputSchema.safeParse({ name: "X", price: 1, quantity: 1.5 }).success).toBe(
+      false,
+    );
   });
   it("rejects invalid image URLs", () => {
-    expect(productInputSchema.safeParse({ name: "X", price: 1, image_urls: ["nope"] }).success).toBe(false);
+    expect(
+      productInputSchema.safeParse({ name: "X", price: 1, image_urls: ["nope"] }).success,
+    ).toBe(false);
   });
 });
 

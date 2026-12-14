@@ -21,12 +21,13 @@ export default async function HomePage({ searchParams }: { searchParams: SearchP
   let products: Product[] = [];
   let error: string | null = null;
 
-  
-
   try {
-// The API treats % and _ as wildcards, so re-filter locally for a literal match.
-const all = await listProducts({ name: q, isActive: status });
-products = sortProducts(all.filter((p) => matchesName(p, q)), sort);
+    // The API treats % and _ as wildcards, so re-filter locally for a literal match.
+    const all = await listProducts({ name: q, isActive: status });
+    products = sortProducts(
+      all.filter((p) => matchesName(p, q)),
+      sort,
+    );
   } catch (e) {
     if (e instanceof ApiError) {
       error =
@@ -56,7 +57,10 @@ products = sortProducts(all.filter((p) => matchesName(p, q)), sort);
       </Suspense>
 
       {error ? (
-        <div role="alert" className="rounded-lg border border-red-300 bg-red-50 p-4 text-sm text-red-800 dark:border-red-900 dark:bg-red-950 dark:text-red-200">
+        <div
+          role="alert"
+          className="rounded-lg border border-red-300 bg-red-50 p-4 text-sm text-red-800 dark:border-red-900 dark:bg-red-950 dark:text-red-200"
+        >
           {error}
         </div>
       ) : products.length === 0 ? (

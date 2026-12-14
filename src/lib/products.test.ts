@@ -1,5 +1,12 @@
 import { describe, it, expect } from "vitest";
-import { parseSort, parseStatus, sortProducts, stockLevel, missingFields, matchesName } from "./products";
+import {
+  parseSort,
+  parseStatus,
+  sortProducts,
+  stockLevel,
+  missingFields,
+  matchesName,
+} from "./products";
 import type { Product } from "@/lib/stores/schemas";
 
 const make = (over: Partial<Product>): Product => ({
@@ -61,20 +68,20 @@ describe("sortProducts", () => {
 });
 
 describe("incomplete rows", () => {
-    it("reports exactly what is missing", () => {
-      expect(missingFields(make({ name: null, price: null }))).toEqual(["name", "price"]);
-      expect(missingFields(make({ name: "A", price: null }))).toEqual(["price"]);
-      expect(missingFields(make({ name: " ", price: 1 }))).toEqual(["name"]);
-      expect(missingFields(make({ name: "A", price: 0 }))).toEqual([]);
+  it("reports exactly what is missing", () => {
+    expect(missingFields(make({ name: null, price: null }))).toEqual(["name", "price"]);
+    expect(missingFields(make({ name: "A", price: null }))).toEqual(["price"]);
+    expect(missingFields(make({ name: " ", price: 1 }))).toEqual(["name"]);
+    expect(missingFields(make({ name: "A", price: 0 }))).toEqual([]);
   });
 });
-  
-  describe("matchesName", () => {
-    it("matches literally, ignoring case", () => {
-      expect(matchesName(make({ name: "Screws 100%" }), "100%")).toBe(true);
-      expect(matchesName(make({ name: "Screws" }), "100%")).toBe(false);
-      expect(matchesName(make({ name: "Screws" }), "_")).toBe(false);
-      expect(matchesName(make({ name: null }), "a")).toBe(false);
-      expect(matchesName(make({ name: null }), "")).toBe(true);
-    });
+
+describe("matchesName", () => {
+  it("matches literally, ignoring case", () => {
+    expect(matchesName(make({ name: "Screws 100%" }), "100%")).toBe(true);
+    expect(matchesName(make({ name: "Screws" }), "100%")).toBe(false);
+    expect(matchesName(make({ name: "Screws" }), "_")).toBe(false);
+    expect(matchesName(make({ name: null }), "a")).toBe(false);
+    expect(matchesName(make({ name: null }), "")).toBe(true);
   });
+});

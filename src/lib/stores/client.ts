@@ -30,11 +30,7 @@ function extractMessage(body: unknown, fallback: string): string {
   return fallback;
 }
 
-async function request<T>(
-  path: string,
-  schema: z.ZodType<T>,
-  init: RequestInit = {},
-): Promise<T> {
+async function request<T>(path: string, schema: z.ZodType<T>, init: RequestInit = {}): Promise<T> {
   const { key, base } = config();
 
   let res: Response;
