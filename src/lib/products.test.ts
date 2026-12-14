@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { parseSort, parseStatus, sortProducts, stockLevel, isIncomplete, displayName, matchesName } from "./products";
+import { parseSort, parseStatus, sortProducts, stockLevel, missingFields, matchesName } from "./products";
 import type { Product } from "@/lib/stores/schemas";
 
 const make = (over: Partial<Product>): Product => ({
@@ -61,13 +61,13 @@ describe("sortProducts", () => {
 });
 
 describe("incomplete rows", () => {
-    it("names and flags them", () => {
-      expect(displayName(make({ name: null }))).toBe("Unnamed product");
-      expect(displayName(make({ name: "  " }))).toBe("Unnamed product");
-      expect(isIncomplete(make({ price: null }))).toBe(true);
-      expect(isIncomplete(make({ name: "A", price: 0 }))).toBe(false);
-    });
+    it("reports exactly what is missing", () => {
+      expect(missingFields(make({ name: null, price: null }))).toEqual(["name", "price"]);
+      expect(missingFields(make({ name: "A", price: null }))).toEqual(["price"]);
+      expect(missingFields(make({ name: " ", price: 1 }))).toEqual(["name"]);
+      expect(missingFields(make({ name: "A", price: 0 }))).toEqual([]);
   });
+});
   
   describe("matchesName", () => {
     it("matches literally, ignoring case", () => {

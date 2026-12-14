@@ -38,8 +38,7 @@ export function parseSort(value: string | undefined): SortKey {
   return value && value in SORT_OPTIONS ? (value as SortKey) : "updated";
 }
 
-export const isIncomplete = (p: Pick<Product, "name" | "price">) =>
-  !p.name?.trim() || p.price === null;
+
 
 /** Literal, case-insensitive match. The API treats % and _ in the search term as wildcards. */
 export function matchesName(p: Pick<Product, "name">, term: string): boolean {
@@ -73,3 +72,12 @@ export function sortProducts(products: Product[], key: SortKey): Product[] {
       return copy.sort((a, b) => Date.parse(b.updated_at) - Date.parse(a.updated_at));
   }
 }
+
+export function missingFields(p: Pick<Product, "name" | "price">): ("name" | "price")[] {
+    const missing: ("name" | "price")[] = [];
+    if (!p.name?.trim()) missing.push("name");
+    if (p.price === null) missing.push("price");
+    return missing;
+  }
+  
+export const isIncomplete = (p: Pick<Product, "name" | "price">) => missingFields(p).length > 0;

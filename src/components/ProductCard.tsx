@@ -3,10 +3,12 @@ import type { Product } from "@/lib/stores/schemas";
 import { formatPrice } from "@/lib/format";
 import { ProductImage } from "./ProductImage";
 import { StockBadge } from "./StockBadge";
-import { displayName, isIncomplete } from "@/lib/products";
+import { displayName, missingFields } from "@/lib/products";
 
 export function ProductCard({ product }: { product: Product }) {
   const image = product.image_urls[0];
+  const missing = missingFields(product);
+
   return (
     <li>
       <Link
@@ -20,13 +22,18 @@ export function ProductCard({ product }: { product: Product }) {
                 {formatPrice(product.price)}
             </p>
             <div className="mt-auto flex flex-wrap items-center gap-2">
-                <StockBadge quantity={product.quantity} />
-                {isIncomplete(product) && (
-                <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800 dark:bg-amber-950 dark:text-amber-200">
-                    Incomplete
+              {!product.is_active && (
+                <span className="rounded-full bg-neutral-200 px-2 py-0.5 text-xs font-medium text-neutral-700 dark:bg-neutral-700 dark:text-neutral-200">
+                  Inactive
                 </span>
-            )}
-          </div>
+              )}
+              <StockBadge quantity={product.quantity} />
+              {missing.length > 0 && (
+                <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800 dark:bg-amber-950 dark:text-amber-200">
+                  Missing {missing.join(" & ")}
+                </span>
+              )}
+            </div>
         </div>
       </Link>
     </li>
