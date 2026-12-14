@@ -4,9 +4,10 @@ import { formatPrice } from "@/lib/format";
 import { ProductImage } from "./ProductImage";
 import { StockBadge } from "./StockBadge";
 import { displayName, missingFields } from "@/lib/products";
+import { parseImageUrls } from "@/lib/images";
 
 export function ProductCard({ product }: { product: Product }) {
-  const image = product.image_urls[0];
+  const image = parseImageUrls(product.image_urls).valid[0];
   const missing = missingFields(product);
 
   return (
