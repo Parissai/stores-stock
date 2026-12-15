@@ -1,11 +1,13 @@
 import { z } from "zod";
+import { isHttpUrl } from "@/lib/images";
 
-/** Shape of a product as returned by the API. */
+/** Shape of a product as returned by the API. Deliberately lenient: we display what we get. */
 export const productSchema = z.object({
   id: z.number().int(),
   // The API accepts a POST with only a name or only a price, so either can be null.
   name: z.string().nullable(),
   price: z.number().nullable(),
+  // Plain strings, no URL rules: invalid links are flagged in the UI, not rejected here.
   image_urls: z
     .array(z.string())
     .nullish()
@@ -23,7 +25,7 @@ export const productListSchema = z.union([
   productSchema.transform((p) => [p]),
 ]);
 
-// Field rules live here WITHOUT defaults, so the patch schema can't inherit them.
+// Rules for user-supplied data, WITHOUT defaults, so the patch schema can't inherit them.
 const fields = {
   name: z.string().trim().min(1, "Name is required").max(200, "Name is too long"),
   price: z.number({ error: "Price is required" }).nonnegative("Price cannot be negative"),
@@ -31,7 +33,8 @@ const fields = {
     .number({ error: "Quantity must be a number" })
     .int("Quantity must be a whole number")
     .nonnegative("Quantity cannot be negative"),
-  image_urls: z.array(z.url("Must be a valid URL")),
+  // z.url() would accept javascript: links, so only allow http(s).
+  image_urls: z.array(z.string().trim().refine(isHttpUrl, "Must be a valid http(s) link")),
 };
 
 /** Create: name and price are required (the API doesn't enforce this, we do). */

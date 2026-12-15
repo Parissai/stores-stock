@@ -54,6 +54,12 @@ describe("productInputSchema", () => {
       productInputSchema.safeParse({ name: "X", price: 1, image_urls: ["nope"] }).success,
     ).toBe(false);
   });
+  it("rejects non-http image links", () => {
+    expect(
+      productInputSchema.safeParse({ name: "X", price: 1, image_urls: ["javascript:alert(1)"] })
+        .success,
+    ).toBe(false);
+  });
 });
 
 describe("productPatchSchema", () => {

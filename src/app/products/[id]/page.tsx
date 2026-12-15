@@ -8,6 +8,9 @@ import { formatDate, formatPrice } from "@/lib/format";
 import { parseImageUrls, shortUrl } from "@/lib/images";
 import { Gallery } from "@/components/Gallery";
 import { StockBadge } from "@/components/StockBadge";
+import { restoreAction, softDeleteAction } from "@/app/actions";
+import { DeleteButton } from "@/components/DeleteButton";
+import { RestoreButton } from "@/components/RestoreButton";
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -143,13 +146,18 @@ async function ProductDetails({ params }: Props) {
             )}
           </section>
 
-          <div className="flex flex-wrap gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             <Link
               href={`/products/${product.id}/edit`}
               className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
             >
               Edit product
             </Link>
+            {product.is_active ? (
+              <DeleteButton action={softDeleteAction.bind(null, product.id)} name={name} />
+            ) : (
+              <RestoreButton action={restoreAction.bind(null, product.id)} />
+            )}
           </div>
         </div>
       </div>

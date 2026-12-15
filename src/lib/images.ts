@@ -33,3 +33,12 @@ export function shortUrl(url: string): string {
     return url;
   }
 }
+
+export function isHttpUrl(value: string): boolean {
+  try {
+    const { protocol } = new URL(value.trim());
+    return protocol === "https:" || protocol === "http:";
+  } catch {
+    return false;
+  }
+}
