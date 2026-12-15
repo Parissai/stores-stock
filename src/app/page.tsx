@@ -4,7 +4,7 @@ import { listProducts } from "@/lib/stores/client";
 import { ApiError } from "@/lib/stores/errors";
 import type { Product } from "@/lib/stores/schemas";
 import { parseSort, parseStatus, sortProducts, matchesName } from "@/lib/products";
-import { ProductCard } from "@/components/ProductCard";
+import { ProductList } from "@/components/ProductList";
 import { ProductFilters } from "@/components/ProductFilters";
 
 type Param = string | string[] | undefined;
@@ -68,16 +68,7 @@ export default async function HomePage({ searchParams }: { searchParams: SearchP
           {q ? `No products match “${q}”.` : "No products found."}
         </p>
       ) : (
-        <>
-          <p className="text-sm text-neutral-500">
-            {products.length} {products.length === 1 ? "product" : "products"}
-          </p>
-          <ul className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
-            {products.map((p) => (
-              <ProductCard key={p.id} product={p} />
-            ))}
-          </ul>
-        </>
+        <ProductList products={products} />
       )}
     </main>
   );

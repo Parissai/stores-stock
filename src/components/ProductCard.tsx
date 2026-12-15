@@ -1,29 +1,34 @@
 import Link from "next/link";
 import type { Product } from "@/lib/stores/schemas";
 import { formatPrice } from "@/lib/format";
+import { parseImageUrls } from "@/lib/images";
+import { displayName, missingFields } from "@/lib/products";
 import { ProductImage } from "./ProductImage";
 import { StockBadge } from "./StockBadge";
-import { displayName, missingFields } from "@/lib/products";
-import { parseImageUrls } from "@/lib/images";
 
-export function ProductCard({ product }: { product: Product }) {
+type Props = {
+  product: Product;
+  selection?: { selected: boolean; disabled?: boolean; onToggle: () => void };
+};
+
+export function ProductCard({ product, selection }: Props) {
   const image = parseImageUrls(product.image_urls).valid[0];
   const missing = missingFields(product);
+  const name = displayName(product);
 
   return (
-    <li>
+    <li className="relative">
       <Link
         href={`/products/${product.id}`}
-        className="group flex h-full flex-col overflow-hidden rounded-xl border border-neutral-200 bg-white transition hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:border-neutral-800 dark:bg-neutral-900"
+        className={`group flex h-full flex-col overflow-hidden rounded-xl border bg-white transition hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:bg-neutral-900 ${
+          selection?.selected
+            ? "border-blue-600 ring-2 ring-blue-600"
+            : "border-neutral-200 dark:border-neutral-800"
+        }`}
       >
-        <ProductImage
-          key={image}
-          src={image}
-          alt={displayName(product)}
-          className="aspect-square w-full"
-        />
+        <ProductImage key={image} src={image} alt={name} className="aspect-square w-full" />
         <div className="flex flex-1 flex-col gap-2 p-4">
-          <h2 className="line-clamp-2 font-medium group-hover:underline">{displayName(product)}</h2>
+          <h2 className="line-clamp-2 font-medium group-hover:underline">{name}</h2>
           <p
             className={`text-lg font-semibold ${product.price === null ? "text-neutral-400" : ""}`}
           >
@@ -44,6 +49,19 @@ export function ProductCard({ product }: { product: Product }) {
           </div>
         </div>
       </Link>
+
+      {selection && (
+        <label className="absolute top-2 left-2 z-10 flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg bg-white/90 shadow dark:bg-neutral-900/90">
+          <input
+            type="checkbox"
+            checked={selection.selected}
+            disabled={selection.disabled}
+            onChange={selection.onToggle}
+            aria-label={`Select ${name}`}
+            className="h-5 w-5 accent-blue-600"
+          />
+        </label>
+      )}
     </li>
   );
 }

@@ -120,3 +120,12 @@ export async function softDeleteProduct(id: number): Promise<Product> {
 }
 
 export const restoreProduct = (id: number) => updateProduct(id, { is_active: true });
+
+/** One DELETE for many ids. The API silently ignores ids that don't exist. */
+export async function softDeleteProducts(ids: number[]): Promise<Product[]> {
+  if (ids.length === 0) return [];
+  return request("/api/products", productListSchema, {
+    method: "DELETE",
+    body: JSON.stringify(ids),
+  });
+}

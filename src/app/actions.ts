@@ -7,10 +7,13 @@ import {
   restoreProduct,
   softDeleteProduct,
   updateProduct,
+  softDeleteProducts,
 } from "@/lib/stores/client";
 import { describeError } from "@/lib/stores/errors";
 import { parseProductForm, readValues, type FormState } from "@/lib/form";
+import { parseIds } from "@/lib/selection";
 
+export type BulkDeleteResult = { error: string } | { deleted: number; requested: number };
 export type ActionResult = { error?: string } | null;
 
 const validId = (id: number) => Number.isSafeInteger(id) && id > 0;
@@ -78,4 +81,23 @@ export async function restoreAction(id: number): Promise<ActionResult> {
   revalidatePath("/");
   revalidatePath(`/products/${id}`);
   return {};
+}
+
+export async function softDeleteManyAction(ids: number[]): Promise<BulkDeleteResult> {
+  const valid = parseIds(ids);
+  if (!valid) return { error: "Invalid selection." };
+
+  let result: BulkDeleteResult;
+  try {
+    const requested = new Set(valid);
+    const updated = await softDeleteProducts(valid);
+    const deleted = updated.filter((p) => requested.has(p.id) && !p.is_active).length;
+    result = { deleted, requested: valid.length };
+  } catch (e) {
+    result = { error: describeError(e) };
+  }
+
+  // Revalidate even on failure: after a timeout the deletes may still have gone through.
+  revalidatePath("/");
+  return result;
 }

@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { softDeleteProducts } from "@/lib/stores/client";
 
 vi.mock("server-only", () => ({}));
 
@@ -98,6 +99,25 @@ describe("client", () => {
   it("getProduct rejects ids the API would 400 on", async () => {
     expect(await getProduct(0)).toBeNull();
     expect(await getProduct(-1)).toBeNull();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("softDeleteProducts sends every id in a single DELETE", async () => {
+    fetchMock.mockResolvedValue(
+      json([
+        { ...product, id: 1, is_active: false },
+        { ...product, id: 2, is_active: false },
+      ]),
+    );
+    const result = await softDeleteProducts([1, 2]);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(fetchMock.mock.calls[0]![1].method).toBe("DELETE");
+    expect(fetchMock.mock.calls[0]![1].body).toBe("[1,2]");
+    expect(result).toHaveLength(2);
+  });
+
+  it("softDeleteProducts does not call the API for an empty list", async () => {
+    expect(await softDeleteProducts([])).toEqual([]);
     expect(fetchMock).not.toHaveBeenCalled();
   });
 });
