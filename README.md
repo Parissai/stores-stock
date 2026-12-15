@@ -19,7 +19,7 @@ A simple stock management app for the Stores department, built on the Surelock R
 Requires Node 20+ and pnpm (`corepack enable` picks the version pinned in `package.json`).
 
 ```bash
-git clone <your-github-url>
+git clone https://github.com/Parissai/stores-stock
 cd stores-stock
 pnpm install
 cp .env.example .env.local   # then add your Login Key
@@ -36,7 +36,7 @@ Other scripts:
 ```bash
 pnpm test            # unit tests (Vitest)
 pnpm lint            # ESLint
-pnpm typecheck       # tsc --noEmit
+pnpm typecheck       # next typegen && tsc --noEmit
 pnpm format:check    # Prettier
 pnpm build           # production build
 ```
